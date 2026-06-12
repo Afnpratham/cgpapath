@@ -1,0 +1,157 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import FAQ from '../../components/FAQ.astro';
+
+const faqItems = [
+  { question: 'How is CGPA calculated?', answer: 'CGPA is the weighted average of all semester SGPAs. If credits are provided, CGPA = Σ(SGPA × Credits) / Σ(Credits). Without credits, it\'s the simple average of all SGPAs.' },
+  { question: 'Should I include credits?', answer: 'Including credits gives a more accurate result if your semesters have different credit loads. If all semesters have similar credits, the simple average is a good approximation.' },
+];
+---
+
+<ToolLayout
+  title="CGPA Calculator — Calculate Cumulative GPA from Semester SGPA | CGPA Path"
+  description="Calculate your cumulative CGPA from semester-wise SGPA and credits. Free calculator for Indian students using the 10-point grading system."
+>
+  <div class="mb-8">
+    <h1 class="text-2xl sm:text-3xl font-heading font-bold text-surface-900 dark:text-white mb-3">CGPA Calculator</h1>
+    <p class="text-sm text-surface-500 dark:text-surface-400 leading-relaxed max-w-2xl">
+      Calculate your Cumulative Grade Point Average from semester-wise SGPA. Optionally include credits for weighted calculation.
+    </p>
+  </div>
+
+  <div class="card-elevated p-6 sm:p-8 mb-8">
+    <div class="mb-4">
+      <div class="flex items-center justify-between mb-3">
+        <label class="label mb-0">Semester Details</label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" id="cgpa-use-credits" class="w-4 h-4 rounded border-surface-300 text-primary-600 focus:ring-primary-500" />
+          <span class="text-xs text-surface-500 dark:text-surface-400">Include credits</span>
+        </label>
+      </div>
+      <div id="cgpa-rows" class="space-y-2"></div>
+    </div>
+
+    <button id="add-sem-btn" class="btn btn-ghost btn-sm mb-6">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+      Add Semester
+    </button>
+
+    <div class="flex flex-wrap gap-3">
+      <button id="calc-cgpa-btn" class="btn btn-primary">Calculate CGPA</button>
+      <button id="reset-cgpa-btn" class="btn btn-secondary btn-sm">Reset</button>
+    </div>
+
+    <div id="cgpa-validation" class="hidden mt-4 p-3 rounded-lg bg-danger/10 text-danger text-sm font-medium"></div>
+
+    <div id="cgpa-result" class="hidden mt-8 p-5 rounded-xl border-2 border-primary-200 dark:border-primary-800 bg-primary-50/30 dark:bg-primary-950/20 text-center">
+      <p class="text-sm text-surface-500 dark:text-surface-400 mb-1">Your CGPA</p>
+      <p class="text-4xl font-heading font-extrabold text-primary-600 dark:text-primary-400 mb-2" id="cgpa-value">—</p>
+      <p class="text-xs text-surface-400" id="cgpa-info"></p>
+      <div class="flex justify-center gap-2 mt-4">
+        <button id="copy-cgpa-btn" class="btn btn-secondary btn-sm">📋 Copy</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-12 space-y-6">
+    <h2 class="text-xl font-heading font-bold text-surface-900 dark:text-white">About CGPA Calculation</h2>
+    <p class="text-sm text-surface-600 dark:text-surface-300 leading-relaxed">CGPA is computed across all semesters. With credits: <strong>CGPA = Σ(SGPA × Credits) / Σ(Credits)</strong>. Without credits, it's the simple average of all SGPAs.</p>
+    <FAQ items={faqItems} />
+  </div>
+</ToolLayout>
+
+<script>
+  import { calculateCGPA } from '../../lib/calculations';
+  import { trackEvent } from '../../lib/analytics';
+
+  const rowsEl = document.getElementById('cgpa-rows') as HTMLDivElement;
+  const useCreditsEl = document.getElementById('cgpa-use-credits') as HTMLInputElement;
+  let semCount = 0;
+
+  function addSem() {
+    semCount++;
+    const showCredits = useCreditsEl.checked;
+    const div = document.createElement('div');
+    div.className = 'flex items-center gap-2';
+    div.dataset.row = 'true';
+    div.innerHTML = `
+      <span class="text-xs font-medium text-surface-400 w-14 flex-shrink-0">Sem ${semCount}</span>
+      <input type="number" class="input cgpa-sgpa" min="0" max="10" step="0.01" placeholder="SGPA" />
+      ${showCredits ? '<input type="number" class="input cgpa-credits" min="1" max="40" placeholder="Credits" />' : ''}
+      <button class="btn btn-ghost btn-sm text-danger remove-sem p-2" type="button">✕</button>
+    `;
+    div.querySelector('.remove-sem')?.addEventListener('click', () => div.remove());
+    rowsEl.appendChild(div);
+  }
+
+  function rebuildRows() {
+    const existingValues: { sgpa: string; credits: string }[] = [];
+    rowsEl.querySelectorAll('[data-row]').forEach(row => {
+      existingValues.push({
+        sgpa: (row.querySelector('.cgpa-sgpa') as HTMLInputElement)?.value || '',
+        credits: (row.querySelector('.cgpa-credits') as HTMLInputElement)?.value || '',
+      });
+    });
+    rowsEl.innerHTML = '';
+    semCount = 0;
+    const count = existingValues.length || 4;
+    for (let i = 0; i < count; i++) {
+      addSem();
+      const rows = rowsEl.querySelectorAll('[data-row]');
+      const lastRow = rows[rows.length - 1];
+      if (existingValues[i]) {
+        (lastRow.querySelector('.cgpa-sgpa') as HTMLInputElement).value = existingValues[i].sgpa;
+        const creditsInput = lastRow.querySelector('.cgpa-credits') as HTMLInputElement;
+        if (creditsInput) creditsInput.value = existingValues[i].credits;
+      }
+    }
+  }
+
+  for (let i = 0; i < 4; i++) addSem();
+
+  document.getElementById('add-sem-btn')?.addEventListener('click', addSem);
+  useCreditsEl.addEventListener('change', rebuildRows);
+
+  document.getElementById('calc-cgpa-btn')?.addEventListener('click', () => {
+    const validation = document.getElementById('cgpa-validation') as HTMLDivElement;
+    const sgpas = rowsEl.querySelectorAll('.cgpa-sgpa') as NodeListOf<HTMLInputElement>;
+    const credits = rowsEl.querySelectorAll('.cgpa-credits') as NodeListOf<HTMLInputElement>;
+    const semesters: { sgpa: number; credits?: number }[] = [];
+
+    for (let i = 0; i < sgpas.length; i++) {
+      const s = parseFloat(sgpas[i].value);
+      if (isNaN(s) || s < 0 || s > 10) {
+        validation.textContent = 'All SGPA values must be between 0 and 10.';
+        validation.classList.remove('hidden');
+        return;
+      }
+      semesters.push({
+        sgpa: s,
+        credits: useCreditsEl.checked ? parseFloat(credits[i]?.value) : undefined,
+      });
+    }
+    validation.classList.add('hidden');
+
+    const result = calculateCGPA(semesters);
+    (document.getElementById('cgpa-value') as HTMLElement).textContent = result.cgpa.toFixed(2);
+    (document.getElementById('cgpa-info') as HTMLElement).textContent = result.usedCredits
+      ? `Weighted average across ${semesters.length} semesters (${result.totalCredits} total credits)`
+      : `Simple average across ${semesters.length} semesters`;
+    (document.getElementById('cgpa-result') as HTMLElement).classList.remove('hidden');
+    trackEvent('calculate_cgpa');
+  });
+
+  document.getElementById('reset-cgpa-btn')?.addEventListener('click', () => {
+    rowsEl.innerHTML = '';
+    semCount = 0;
+    for (let i = 0; i < 4; i++) addSem();
+    (document.getElementById('cgpa-result') as HTMLElement).classList.add('hidden');
+    (document.getElementById('cgpa-validation') as HTMLDivElement).classList.add('hidden');
+  });
+
+  document.getElementById('copy-cgpa-btn')?.addEventListener('click', () => {
+    const v = (document.getElementById('cgpa-value') as HTMLElement).textContent;
+    navigator.clipboard.writeText(`My CGPA: ${v} — https://cgpapath.com/tools/cgpa-calculator`);
+    trackEvent('copy_result');
+  });
+</script>

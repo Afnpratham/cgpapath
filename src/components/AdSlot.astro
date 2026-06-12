@@ -1,0 +1,29 @@
+---
+interface Props {
+  position: 'hero-below' | 'sidebar' | 'content-between' | 'result-below';
+}
+
+const { position } = Astro.props;
+
+const sizeMap: Record<string, string> = {
+  'hero-below': 'max-w-3xl mx-auto h-[90px]',
+  'sidebar': 'w-full h-[250px] hidden lg:flex',
+  'content-between': 'max-w-3xl mx-auto h-[90px]',
+  'result-below': 'max-w-2xl mx-auto h-[90px]',
+};
+---
+
+<!-- AdSense Ad Slot: {position}
+     Replace this div with your AdSense ad unit code.
+     Example:
+     <ins class="adsbygoogle"
+          style="display:block"
+          data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+          data-ad-slot="XXXXXXXXXX"
+          data-ad-format="auto"
+          data-full-width-responsive="true"></ins>
+     <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+-->
+<div class={`ad-slot ${sizeMap[position] || ''} my-6`} data-ad-position={position}>
+  <span class="text-xs opacity-50">Ad Space</span>
+</div>

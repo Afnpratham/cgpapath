@@ -1,0 +1,280 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import FAQ from '../../components/FAQ.astro';
+
+const faqItems = [
+  { question: 'What is the Target CGPA Planner?', answer: 'The Target CGPA Planner helps you calculate the average SGPA you need in your remaining semesters to achieve your desired final CGPA. It considers your completed semester grades and remaining semesters.' },
+  { question: 'How accurate is this calculator?', answer: 'The calculator uses the standard weighted average formula. If you enter credits, it gives exact results. Without credits, it assumes equal semester weight which is a good approximation.' },
+  { question: 'Can I use this for any Indian university?', answer: 'Yes, this works for any university using the 10-point grading system, which includes most Indian engineering colleges and universities following UGC/AICTE guidelines.' },
+];
+---
+
+<ToolLayout
+  title="Target CGPA Calculator — Plan Your Remaining Semesters | CGPA Path"
+  description="Find out exactly what SGPA you need in remaining semesters to reach your target CGPA. Free calculator for Indian students using 10-point grading."
+>
+  <div class="mb-8">
+    <h1 class="text-2xl sm:text-3xl font-heading font-bold text-surface-900 dark:text-white mb-3">
+      Target CGPA Calculator
+    </h1>
+    <p class="text-sm text-surface-500 dark:text-surface-400 leading-relaxed max-w-2xl">
+      Enter your completed semester SGPAs and find out the average SGPA you need in your remaining semesters to reach your target CGPA. Works with the Indian 10-point grading system.
+    </p>
+  </div>
+
+  <!-- Calculator -->
+  <div class="card-elevated p-6 sm:p-8 mb-8" id="planner-card">
+    <div class="mb-6">
+      <label class="label" for="completed-count">Number of completed semesters</label>
+      <input type="number" id="completed-count" class="input max-w-[120px]" min="1" max="12" value="4" />
+    </div>
+
+    <div class="mb-6">
+      <div class="flex items-center justify-between mb-3">
+        <label class="label mb-0">Semester-wise SGPA</label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" id="use-credits" class="w-4 h-4 rounded border-surface-300 text-primary-600 focus:ring-primary-500" />
+          <span class="text-xs text-surface-500 dark:text-surface-400">Include credits</span>
+        </label>
+      </div>
+      <div id="semester-rows" class="space-y-2"></div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+      <div>
+        <label class="label" for="remaining-semesters">Remaining semesters</label>
+        <input type="number" id="remaining-semesters" class="input" min="1" max="12" value="4" />
+      </div>
+      <div id="remaining-credits-group" class="hidden">
+        <label class="label" for="remaining-credits">Credits per remaining semester</label>
+        <input type="number" id="remaining-credits" class="input" min="1" max="40" placeholder="e.g. 22" />
+      </div>
+    </div>
+
+    <div class="mb-6">
+      <label class="label" for="target-cgpa">Target CGPA</label>
+      <input type="number" id="target-cgpa" class="input max-w-[160px]" min="0" max="10" step="0.01" value="9.0" />
+    </div>
+
+    <div class="flex flex-wrap gap-3">
+      <button id="calculate-btn" class="btn btn-primary">Calculate</button>
+      <button id="reset-btn" class="btn btn-secondary btn-sm">Reset</button>
+    </div>
+
+    <div id="validation-msg" class="hidden mt-4 p-3 rounded-lg bg-danger/10 text-danger text-sm font-medium"></div>
+
+    <div id="result-loading" class="hidden mt-8">
+      <div class="space-y-3">
+        <div class="shimmer h-6 rounded-lg w-3/4"></div>
+        <div class="shimmer h-4 rounded-lg w-1/2"></div>
+        <div class="shimmer h-10 rounded-lg w-full"></div>
+      </div>
+    </div>
+
+    <div id="result-card" class="hidden mt-8 p-5 sm:p-6 rounded-xl border-2 transition-all">
+      <div class="flex items-center justify-between mb-4 pb-4 border-b border-surface-200 dark:border-surface-700">
+        <div>
+          <p class="text-xs text-surface-500 dark:text-surface-400 mb-0.5">Your current CGPA</p>
+          <p class="text-2xl font-heading font-bold text-surface-900 dark:text-white" id="result-current-cgpa">—</p>
+        </div>
+        <div id="result-feasibility-badge" class="px-3 py-1.5 rounded-full text-xs font-semibold"></div>
+      </div>
+      <div class="mb-5">
+        <p class="text-sm text-surface-600 dark:text-surface-300 mb-1" id="result-message"></p>
+        <p class="text-3xl font-heading font-extrabold text-primary-600 dark:text-primary-400" id="result-required-avg">—</p>
+      </div>
+      <div class="mb-5">
+        <div class="flex items-center justify-between text-xs text-surface-500 dark:text-surface-400 mb-2">
+          <span>Current: <span id="progress-current">0</span></span>
+          <span>Target: <span id="progress-target">0</span></span>
+          <span>Max: 10.0</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+          <div class="progress-target" id="progress-marker" style="left: 0%"></div>
+        </div>
+      </div>
+      <div class="mb-5 p-3 rounded-lg bg-surface-50 dark:bg-surface-800/50">
+        <p class="text-xs text-surface-500 dark:text-surface-400">Highest possible CGPA from here</p>
+        <p class="text-lg font-bold text-surface-900 dark:text-white" id="result-highest">—</p>
+      </div>
+      <div class="mb-5" id="suggested-path-section">
+        <p class="text-xs font-medium text-surface-500 dark:text-surface-400 mb-2">Suggested SGPA path</p>
+        <div class="flex flex-wrap gap-2" id="suggested-path"></div>
+      </div>
+      <div class="flex flex-wrap gap-2 pt-4 border-t border-surface-200 dark:border-surface-700">
+        <button id="copy-result-btn" class="btn btn-secondary btn-sm">📋 Copy</button>
+        <button id="share-result-btn" class="btn btn-secondary btn-sm">🔗 Share</button>
+      </div>
+    </div>
+  </div>
+
+  <AdSlot position="content-between" />
+
+  <!-- SEO Content -->
+  <div class="mt-12 space-y-8">
+    <div>
+      <h2 class="text-xl font-heading font-bold text-surface-900 dark:text-white mb-3">How the Target CGPA Calculator Works</h2>
+      <p class="text-sm text-surface-600 dark:text-surface-300 leading-relaxed mb-3">The Target CGPA Calculator uses a simple mathematical formula to determine the average SGPA you need in your remaining semesters:</p>
+      <div class="card p-4 bg-surface-50 dark:bg-surface-800 font-mono text-sm text-surface-700 dark:text-surface-300 mb-3">
+        Required Average SGPA = ((Target CGPA × Total Credits) - (Current CGPA × Completed Credits)) / Remaining Credits
+      </div>
+      <p class="text-sm text-surface-600 dark:text-surface-300 leading-relaxed">If you don't enter credits, the calculator assumes equal weight for each semester and uses the simplified formula.</p>
+    </div>
+
+    <div>
+      <h2 class="text-xl font-heading font-bold text-surface-900 dark:text-white mb-3">Example Calculation</h2>
+      <p class="text-sm text-surface-600 dark:text-surface-300 leading-relaxed mb-3">Suppose you have completed 4 semesters with SGPAs of 8.2, 8.5, 8.8, and 8.6. You have 4 semesters remaining and your target CGPA is 9.0.</p>
+      <ul class="list-disc list-inside text-sm text-surface-600 dark:text-surface-300 space-y-1 mb-3">
+        <li>Current CGPA = (8.2 + 8.5 + 8.8 + 8.6) / 4 = 8.525</li>
+        <li>Required Average = (9.0 × 8 - 8.525 × 4) / 4 = <strong>9.475</strong></li>
+        <li>This target is possible but very difficult</li>
+      </ul>
+    </div>
+
+    <FAQ items={faqItems} />
+  </div>
+</ToolLayout>
+
+<script>
+  import { calculateTargetPlan } from '../../lib/calculations';
+  import { trackEvent } from '../../lib/analytics';
+
+  const completedCountEl = document.getElementById('completed-count') as HTMLInputElement;
+  const useCreditsEl = document.getElementById('use-credits') as HTMLInputElement;
+  const semesterRowsEl = document.getElementById('semester-rows') as HTMLDivElement;
+  const remainingSemestersEl = document.getElementById('remaining-semesters') as HTMLInputElement;
+  const remainingCreditsEl = document.getElementById('remaining-credits') as HTMLInputElement;
+  const remainingCreditsGroup = document.getElementById('remaining-credits-group') as HTMLDivElement;
+  const targetCgpaEl = document.getElementById('target-cgpa') as HTMLInputElement;
+  const resultCard = document.getElementById('result-card') as HTMLDivElement;
+  const resultLoading = document.getElementById('result-loading') as HTMLDivElement;
+  const validationMsg = document.getElementById('validation-msg') as HTMLDivElement;
+
+  function renderRows(count: number) {
+    const showCredits = useCreditsEl.checked;
+    let html = '';
+    for (let i = 0; i < count; i++) {
+      html += `<div class="flex items-center gap-2">
+        <span class="text-xs font-medium text-surface-400 w-14 flex-shrink-0">Sem ${i+1}</span>
+        <input type="number" class="input sem-sgpa" min="0" max="10" step="0.01" placeholder="SGPA" />
+        ${showCredits ? '<input type="number" class="input sem-credits" min="1" max="40" placeholder="Credits" />' : ''}
+      </div>`;
+    }
+    semesterRowsEl.innerHTML = html;
+  }
+
+  function toggleCredits() {
+    remainingCreditsGroup.classList.toggle('hidden', !useCreditsEl.checked);
+    renderRows(parseInt(completedCountEl.value) || 4);
+  }
+
+  completedCountEl.addEventListener('input', () => renderRows(parseInt(completedCountEl.value) || 0));
+  useCreditsEl.addEventListener('change', toggleCredits);
+
+  document.getElementById('calculate-btn')?.addEventListener('click', () => {
+    const sgpas = document.querySelectorAll('.sem-sgpa') as NodeListOf<HTMLInputElement>;
+    const credits = document.querySelectorAll('.sem-credits') as NodeListOf<HTMLInputElement>;
+
+    for (const s of sgpas) {
+      const v = parseFloat(s.value);
+      if (isNaN(v) || v < 0 || v > 10) {
+        validationMsg.textContent = 'All SGPA values must be between 0 and 10.';
+        validationMsg.classList.remove('hidden');
+        return;
+      }
+    }
+    validationMsg.classList.add('hidden');
+    resultLoading.classList.remove('hidden');
+    resultCard.classList.add('hidden');
+
+    const input = {
+      completedSemesters: Array.from(sgpas).map((s, i) => ({
+        sgpa: parseFloat(s.value),
+        credits: useCreditsEl.checked ? parseFloat(credits[i]?.value) : undefined,
+      })),
+      remainingSemesters: parseInt(remainingSemestersEl.value),
+      remainingCreditsPerSem: useCreditsEl.checked ? parseFloat(remainingCreditsEl.value) : undefined,
+      targetCGPA: parseFloat(targetCgpaEl.value),
+    };
+
+    setTimeout(() => {
+      const result = calculateTargetPlan(input);
+      resultLoading.classList.add('hidden');
+      resultCard.classList.remove('hidden');
+
+      (document.getElementById('result-current-cgpa') as HTMLElement).textContent = result.currentCGPA.toFixed(2);
+
+      const badge = document.getElementById('result-feasibility-badge') as HTMLElement;
+      const colorMap: Record<string, string> = {
+        impossible: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
+        very_difficult: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
+        achievable: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+        comfortable: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+      };
+      const emojiMap: Record<string, string> = { impossible: '❌', very_difficult: '⚠️', achievable: '💪', comfortable: '✅' };
+      badge.className = `px-3 py-1.5 rounded-full text-xs font-semibold ${colorMap[result.feasibility]}`;
+      badge.textContent = `${emojiMap[result.feasibility]} ${result.feasibilityLabel}`;
+
+      const borderMap: Record<string, string> = {
+        impossible: 'border-red-200 dark:border-red-800 bg-red-50/30 dark:bg-red-950/20',
+        very_difficult: 'border-amber-200 dark:border-amber-800 bg-amber-50/30 dark:bg-amber-950/20',
+        achievable: 'border-blue-200 dark:border-blue-800 bg-blue-50/30 dark:bg-blue-950/20',
+        comfortable: 'border-green-200 dark:border-green-800 bg-green-50/30 dark:bg-green-950/20',
+      };
+      resultCard.className = `mt-8 p-5 sm:p-6 rounded-xl border-2 transition-all ${borderMap[result.feasibility]}`;
+
+      const msgEl = document.getElementById('result-message') as HTMLElement;
+      const avgEl = document.getElementById('result-required-avg') as HTMLElement;
+      msgEl.textContent = result.feasibility === 'impossible' ? 'Required average SGPA:' : 'You need an average SGPA of';
+      avgEl.textContent = result.requiredAverage.toFixed(2);
+
+      (document.getElementById('progress-current') as HTMLElement).textContent = result.currentCGPA.toFixed(2);
+      (document.getElementById('progress-target') as HTMLElement).textContent = input.targetCGPA.toFixed(2);
+      (document.getElementById('progress-fill') as HTMLElement).style.width = `${(result.currentCGPA/10)*100}%`;
+      (document.getElementById('progress-marker') as HTMLElement).style.left = `${(input.targetCGPA/10)*100}%`;
+
+      (document.getElementById('result-highest') as HTMLElement).textContent = result.highestPossibleCGPA.toFixed(2);
+
+      const pathEl = document.getElementById('suggested-path') as HTMLElement;
+      const pathSection = document.getElementById('suggested-path-section') as HTMLElement;
+      if (result.feasibility !== 'impossible') {
+        pathSection.classList.remove('hidden');
+        pathEl.innerHTML = result.suggestedPath.map((s, i) =>
+          `<span class="inline-flex items-center px-3 py-1.5 rounded-lg bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 text-sm font-medium">Sem ${i+1}: ${s.toFixed(2)}</span>`
+        ).join('');
+      } else {
+        pathSection.classList.add('hidden');
+      }
+
+      trackEvent('calculate_target_cgpa');
+    }, 400);
+  });
+
+  document.getElementById('reset-btn')?.addEventListener('click', () => {
+    completedCountEl.value = '4';
+    remainingSemestersEl.value = '4';
+    targetCgpaEl.value = '9.0';
+    useCreditsEl.checked = false;
+    toggleCredits();
+    resultCard.classList.add('hidden');
+    validationMsg.classList.add('hidden');
+  });
+
+  document.getElementById('copy-result-btn')?.addEventListener('click', () => {
+    const current = (document.getElementById('result-current-cgpa') as HTMLElement).textContent;
+    const required = (document.getElementById('result-required-avg') as HTMLElement).textContent;
+    navigator.clipboard.writeText(`CGPA Path: Current CGPA ${current}, Required Avg SGPA ${required}. https://cgpapath.com`);
+    trackEvent('copy_result');
+  });
+
+  document.getElementById('share-result-btn')?.addEventListener('click', async () => {
+    if (navigator.share) {
+      try { await navigator.share({ title: 'CGPA Path', url: 'https://cgpapath.com/tools/target-cgpa-calculator' }); } catch {}
+    }
+    trackEvent('share_result');
+  });
+
+  renderRows(4);
+</script>

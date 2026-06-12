@@ -1,0 +1,67 @@
+---
+const segments = Astro.url.pathname.split('/').filter(Boolean);
+
+interface Crumb {
+  label: string;
+  href: string;
+}
+
+const labelMap: Record<string, string> = {
+  'tools': 'Tools',
+  'guides': 'Guides',
+  'target-cgpa-calculator': 'Target CGPA Calculator',
+  'sgpa-calculator': 'SGPA Calculator',
+  'cgpa-calculator': 'CGPA Calculator',
+  'cgpa-to-percentage': 'CGPA to Percentage',
+  'percentage-to-cgpa': 'Percentage to CGPA',
+  'grade-point-calculator': 'Grade Point Calculator',
+  'how-to-calculate-sgpa': 'How to Calculate SGPA',
+  'how-much-sgpa-needed-for-9-cgpa': 'SGPA Needed for 9 CGPA',
+  'sgpa-vs-cgpa': 'SGPA vs CGPA',
+  'cgpa-to-percentage-india': 'CGPA to Percentage (India)',
+  'how-to-improve-cgpa': 'How to Improve CGPA',
+  'about': 'About',
+  'contact': 'Contact',
+  'privacy-policy': 'Privacy Policy',
+  'terms': 'Terms',
+};
+
+const crumbs: Crumb[] = [{ label: 'Home', href: '/' }];
+let path = '';
+for (const segment of segments) {
+  path += `/${segment}`;
+  crumbs.push({
+    label: labelMap[segment] || segment.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
+    href: path,
+  });
+}
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  'itemListElement': crumbs.map((crumb, i) => ({
+    '@type': 'ListItem',
+    'position': i + 1,
+    'name': crumb.label,
+    'item': `https://cgpapath.com${crumb.href}`,
+  })),
+};
+---
+
+{segments.length > 0 && (
+  <nav aria-label="Breadcrumb" class="py-3">
+    <ol class="flex flex-wrap items-center gap-1.5 text-sm text-surface-500 dark:text-surface-400">
+      {crumbs.map((crumb, i) => (
+        <li class="flex items-center gap-1.5">
+          {i > 0 && <span class="text-surface-300 dark:text-surface-600">/</span>}
+          {i === crumbs.length - 1 ? (
+            <span class="text-surface-700 dark:text-surface-200 font-medium">{crumb.label}</span>
+          ) : (
+            <a href={crumb.href} class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">{crumb.label}</a>
+          )}
+        </li>
+      ))}
+    </ol>
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+  </nav>
+)}

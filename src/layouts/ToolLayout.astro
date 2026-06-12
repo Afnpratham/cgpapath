@@ -1,0 +1,49 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import AdSlot from '../components/AdSlot.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  canonical?: string;
+  structuredData?: object;
+}
+
+const { title, description, canonical, structuredData } = Astro.props;
+
+const softwareSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  'name': title.replace(' | CGPA Path', '').replace(' - CGPA Path', ''),
+  'applicationCategory': 'EducationalApplication',
+  'operatingSystem': 'Web',
+  'offers': {
+    '@type': 'Offer',
+    'price': '0',
+    'priceCurrency': 'INR',
+  },
+  ...structuredData,
+};
+---
+
+<BaseLayout title={title} description={description} canonical={canonical} structuredData={softwareSchema}>
+  <div class="section">
+    <div class="section-container">
+      <Breadcrumbs />
+      <div class="lg:grid lg:grid-cols-[1fr_300px] lg:gap-8">
+        <!-- Main Content -->
+        <div>
+          <slot />
+          <AdSlot position="result-below" />
+        </div>
+        <!-- Sidebar (desktop only) -->
+        <aside class="hidden lg:block">
+          <div class="sticky top-24 space-y-6">
+            <AdSlot position="sidebar" />
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

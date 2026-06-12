@@ -1,0 +1,79 @@
+---
+interface FAQItem {
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  items: FAQItem[];
+  includeSchema?: boolean;
+}
+
+const { items, includeSchema = true } = Astro.props;
+
+const faqSchema = includeSchema ? {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  'mainEntity': items.map(item => ({
+    '@type': 'Question',
+    'name': item.question,
+    'acceptedAnswer': {
+      '@type': 'Answer',
+      'text': item.answer,
+    },
+  })),
+} : null;
+---
+
+<div class="space-y-3" id="faq-accordion">
+  {items.map((item, i) => (
+    <div class="card overflow-hidden" data-faq-item>
+      <button
+        class="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-surface-50 dark:hover:bg-surface-800/50 transition-colors"
+        data-faq-toggle
+        aria-expanded="false"
+        aria-controls={`faq-answer-${i}`}
+        id={`faq-question-${i}`}
+      >
+        <span class="text-sm font-medium text-surface-900 dark:text-white pr-4">{item.question}</span>
+        <svg class="w-4 h-4 text-surface-400 transition-transform flex-shrink-0" data-faq-icon fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path d="M19 9l-7 7-7-7"/>
+        </svg>
+      </button>
+      <div
+        class="hidden px-5 pb-4"
+        id={`faq-answer-${i}`}
+        role="region"
+        aria-labelledby={`faq-question-${i}`}
+        data-faq-answer
+      >
+        <p class="text-sm text-surface-600 dark:text-surface-300 leading-relaxed">{item.answer}</p>
+      </div>
+    </div>
+  ))}
+</div>
+
+{faqSchema && (
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+)}
+
+<script>
+  document.querySelectorAll('[data-faq-toggle]').forEach(button => {
+    button.addEventListener('click', () => {
+      const item = button.closest('[data-faq-item]');
+      const answer = item?.querySelector('[data-faq-answer]') as HTMLElement;
+      const icon = item?.querySelector('[data-faq-icon]') as HTMLElement;
+      const isOpen = button.getAttribute('aria-expanded') === 'true';
+
+      if (isOpen) {
+        answer?.classList.add('hidden');
+        icon?.style.setProperty('transform', 'rotate(0deg)');
+        button.setAttribute('aria-expanded', 'false');
+      } else {
+        answer?.classList.remove('hidden');
+        icon?.style.setProperty('transform', 'rotate(180deg)');
+        button.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+</script>

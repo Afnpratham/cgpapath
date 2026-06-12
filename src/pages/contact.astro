@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Contact Us — CGPA Path"
+  description="Get in touch with the CGPA Path team for questions, feedback, or suggestions."
+>
+  <div class="section">
+    <div class="section-container max-w-2xl">
+      <h1 class="text-2xl sm:text-3xl font-heading font-bold text-surface-900 dark:text-white mb-6">Contact Us</h1>
+
+      <div class="space-y-6 text-sm text-surface-700 dark:text-surface-300 leading-relaxed">
+        <p>We'd love to hear from you. Whether you have a question about our calculators, want to report a bug, or have a suggestion for improvement — feel free to reach out.</p>
+
+        <div class="card p-6">
+          <h2 class="text-lg font-heading font-bold text-surface-900 dark:text-white mb-4">Get in Touch</h2>
+
+          <div class="space-y-4">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-lg bg-primary-50 dark:bg-primary-950 flex items-center justify-center text-lg flex-shrink-0">📧</div>
+              <div>
+                <p class="font-medium text-surface-900 dark:text-white">Email</p>
+                <a href="mailto:hello@cgpapath.com" class="text-primary-600 dark:text-primary-400 hover:underline">hello@cgpapath.com</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card p-6">
+          <h2 class="text-lg font-heading font-bold text-surface-900 dark:text-white mb-4">Send a Message</h2>
+          <form id="contact-form" class="space-y-4">
+            <div>
+              <label class="label" for="contact-name">Name</label>
+              <input type="text" id="contact-name" class="input" placeholder="Your name" />
+            </div>
+            <div>
+              <label class="label" for="contact-email">Email</label>
+              <input type="email" id="contact-email" class="input" placeholder="your@email.com" />
+            </div>
+            <div>
+              <label class="label" for="contact-message">Message</label>
+              <textarea id="contact-message" class="input" rows="4" placeholder="Your message..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary w-full">Send Message</button>
+            <p class="text-xs text-surface-400 text-center">This form is a placeholder. For now, please email us directly at hello@cgpapath.com.</p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  document.getElementById('contact-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = (document.getElementById('contact-name') as HTMLInputElement).value;
+    const email = (document.getElementById('contact-email') as HTMLInputElement).value;
+    const message = (document.getElementById('contact-message') as HTMLTextAreaElement).value;
+    const mailto = `mailto:hello@cgpapath.com?subject=CGPA Path Contact: ${encodeURIComponent(name)}&body=${encodeURIComponent(`From: ${name} (${email})\n\n${message}`)}`;
+    window.location.href = mailto;
+  });
+</script>

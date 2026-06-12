@@ -1,0 +1,10 @@
+cat > .gitignore <<'EOF'
+node_modules/
+.npm-cache/
+dist/
+.astro/
+.vercel/
+.env
+.env.local
+.DS_Store
+EOF

@@ -1,0 +1,79 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import FAQ from '../../components/FAQ.astro';
+
+const faqItems = [
+  { question: 'How to convert CGPA to percentage?', answer: 'The most common formula used by Indian universities is: Percentage = CGPA × 9.5. For example, a CGPA of 8.5 equals approximately 80.75%.' },
+  { question: 'Is this formula universal?', answer: 'No. The multiplier varies by university. Some use 9.5 (most common), some use 10, and some have custom conversion tables. Always check your university\'s official formula.' },
+];
+---
+
+<ToolLayout
+  title="CGPA to Percentage Calculator — Convert CGPA to Percentage | CGPA Path"
+  description="Convert your CGPA to approximate percentage using the standard Indian formula (CGPA × 9.5). Free calculator for Indian students."
+>
+  <div class="mb-8">
+    <h1 class="text-2xl sm:text-3xl font-heading font-bold text-surface-900 dark:text-white mb-3">CGPA to Percentage Calculator</h1>
+    <p class="text-sm text-surface-500 dark:text-surface-400 leading-relaxed max-w-2xl">
+      Convert your CGPA to approximate percentage using the standard formula: <strong>Percentage = CGPA × 9.5</strong>
+    </p>
+  </div>
+
+  <div class="card-elevated p-6 sm:p-8 mb-8 max-w-lg">
+    <div class="mb-6">
+      <label class="label" for="cgpa-input">Enter your CGPA</label>
+      <input type="number" id="cgpa-input" class="input" min="0" max="10" step="0.01" placeholder="e.g. 8.5" />
+      <p class="helper-text">Value between 0 and 10</p>
+    </div>
+
+    <button id="convert-btn" class="btn btn-primary w-full mb-4">Convert to Percentage</button>
+
+    <div id="conversion-result" class="hidden p-5 rounded-xl border-2 border-primary-200 dark:border-primary-800 bg-primary-50/30 dark:bg-primary-950/20 text-center">
+      <p class="text-sm text-surface-500 dark:text-surface-400 mb-1">Approximate Percentage</p>
+      <p class="text-4xl font-heading font-extrabold text-primary-600 dark:text-primary-400" id="pct-value">—</p>
+      <p class="text-xs text-surface-400 mt-2">Formula: CGPA × 9.5</p>
+    </div>
+
+    <div class="mt-4 p-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
+      <p class="text-xs text-amber-700 dark:text-amber-400">⚠️ <strong>Disclaimer:</strong> The exact conversion formula may vary by university. The ×9.5 formula is an approximation used by many Indian institutions. Check your university's official conversion method.</p>
+    </div>
+  </div>
+
+  <div class="mt-12 space-y-6">
+    <h2 class="text-xl font-heading font-bold text-surface-900 dark:text-white">Common CGPA to Percentage Conversions</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full max-w-md text-sm border-collapse">
+        <thead>
+          <tr class="bg-surface-50 dark:bg-surface-800">
+            <th class="px-4 py-2 text-left font-medium text-surface-600 dark:text-surface-300 border border-surface-200 dark:border-surface-700">CGPA</th>
+            <th class="px-4 py-2 text-left font-medium text-surface-600 dark:text-surface-300 border border-surface-200 dark:border-surface-700">Percentage (×9.5)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {[10, 9.5, 9, 8.5, 8, 7.5, 7, 6.5, 6].map(cgpa => (
+            <tr>
+              <td class="px-4 py-2 text-surface-900 dark:text-white border border-surface-200 dark:border-surface-700">{cgpa.toFixed(1)}</td>
+              <td class="px-4 py-2 text-surface-700 dark:text-surface-300 border border-surface-200 dark:border-surface-700">{(cgpa * 9.5).toFixed(2)}%</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <FAQ items={faqItems} />
+  </div>
+</ToolLayout>
+
+<script>
+  import { cgpaToPercentage } from '../../lib/calculations';
+  import { trackEvent } from '../../lib/analytics';
+
+  document.getElementById('convert-btn')?.addEventListener('click', () => {
+    const input = document.getElementById('cgpa-input') as HTMLInputElement;
+    const v = parseFloat(input.value);
+    if (isNaN(v) || v < 0 || v > 10) return;
+    const pct = cgpaToPercentage(v);
+    (document.getElementById('pct-value') as HTMLElement).textContent = pct.toFixed(2) + '%';
+    (document.getElementById('conversion-result') as HTMLElement).classList.remove('hidden');
+    trackEvent('calculate_cgpa_to_percentage');
+  });
+</script>

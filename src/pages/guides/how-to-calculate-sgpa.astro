@@ -1,0 +1,96 @@
+---
+import GuideLayout from '../../layouts/GuideLayout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import FAQ from '../../components/FAQ.astro';
+import { GRADE_OPTIONS } from '../../lib/constants';
+---
+
+<GuideLayout
+  title="How to Calculate SGPA from Credits and Grades — Step by Step Guide | CGPA Path"
+  description="Learn how to calculate SGPA using credits and grades with the Indian 10-point grading system. Includes formula, examples, and a free calculator."
+  publishedDate="2025-01-15"
+>
+  <h1 class="text-2xl sm:text-3xl font-heading font-bold text-surface-900 dark:text-white mb-4">How to Calculate SGPA from Credits and Grades</h1>
+  <p class="text-sm text-surface-500 dark:text-surface-400 mb-8">Last updated: June 2025 · 5 min read</p>
+
+  <div class="space-y-8 text-sm text-surface-700 dark:text-surface-300 leading-relaxed">
+    <section>
+      <h2 class="text-xl font-heading font-bold text-surface-900 dark:text-white mb-3">What is SGPA?</h2>
+      <p>SGPA stands for <strong>Semester Grade Point Average</strong>. It represents your academic performance in a single semester, calculated as a weighted average of grade points earned across all subjects.</p>
+      <p class="mt-2">SGPA is used by most Indian universities that follow the credit-based grading system recommended by UGC and AICTE.</p>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-heading font-bold text-surface-900 dark:text-white mb-3">SGPA Formula</h2>
+      <div class="card p-4 bg-surface-50 dark:bg-surface-800 font-mono text-center mb-3">
+        SGPA = Σ(Credit × Grade Point) / Σ(Credits)
+      </div>
+      <p>Where:</p>
+      <ul class="list-disc list-inside space-y-1 mt-2">
+        <li><strong>Credit</strong> — the number of credit hours assigned to each subject</li>
+        <li><strong>Grade Point</strong> — the numerical value corresponding to the letter grade earned</li>
+        <li><strong>Σ</strong> — the summation across all subjects in the semester</li>
+      </ul>
+    </section>
+
+    <AdSlot position="content-between" />
+
+    <section>
+      <h2 class="text-xl font-heading font-bold text-surface-900 dark:text-white mb-3">Grade Point Mapping (10-Point Scale)</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse mb-4">
+          <thead>
+            <tr class="bg-surface-50 dark:bg-surface-800">
+              <th class="px-4 py-2 text-left font-medium border border-surface-200 dark:border-surface-700">Grade</th>
+              <th class="px-4 py-2 text-left font-medium border border-surface-200 dark:border-surface-700">Grade Point</th>
+              <th class="px-4 py-2 text-left font-medium border border-surface-200 dark:border-surface-700">Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {GRADE_OPTIONS.map(g => (
+              <tr>
+                <td class="px-4 py-2 font-medium text-surface-900 dark:text-white border border-surface-200 dark:border-surface-700">{g.value}</td>
+                <td class="px-4 py-2 border border-surface-200 dark:border-surface-700">{g.points}</td>
+                <td class="px-4 py-2 text-surface-500 border border-surface-200 dark:border-surface-700">{g.label}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-heading font-bold text-surface-900 dark:text-white mb-3">Step-by-Step Example</h2>
+      <p class="mb-3">Consider a semester with 5 subjects:</p>
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse mb-4">
+          <thead>
+            <tr class="bg-surface-50 dark:bg-surface-800">
+              <th class="px-4 py-2 text-left font-medium border border-surface-200 dark:border-surface-700">Subject</th>
+              <th class="px-4 py-2 text-left font-medium border border-surface-200 dark:border-surface-700">Credits</th>
+              <th class="px-4 py-2 text-left font-medium border border-surface-200 dark:border-surface-700">Grade</th>
+              <th class="px-4 py-2 text-left font-medium border border-surface-200 dark:border-surface-700">GP</th>
+              <th class="px-4 py-2 text-left font-medium border border-surface-200 dark:border-surface-700">Credit × GP</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="px-4 py-2 border border-surface-200 dark:border-surface-700">Mathematics</td><td class="px-4 py-2 border border-surface-200 dark:border-surface-700">4</td><td class="px-4 py-2 border border-surface-200 dark:border-surface-700">A+</td><td class="px-4 py-2 border border-surface-200 dark:border-surface-700">9</td><td class="px-4 py-2 border border-surface-200 dark:border-surface-700">36</td></tr>
+            <tr><td class="px-4 py-2 border border-surface-200 dark:border-surface-700">Physics</td><td class="px-4 py-2 border border-surface-200 dark:border-surface-700">4</td><td class="px-4 py-2 border border-surface-200 dark:border-surface-700">A</td><td class="px-4 py-2 border border-surface-200 dark:border-surface-700">8</td><td class="px-4 py-2 border border-surface-200 dark:border-surface-700">32</td></tr>
+            <tr><td class="px-4 py-2 border border-surface-200 dark:border-surface-700">Chemistry</td><td class="px-4 py-2 border border-surface-200 dark:border-surface-700">3</td><td class="px-4 py-2 border border-surface-200 dark:border-surface-700">O</td><td class="px-4 py-2 border border-surface-200 dark:border-surface-700">10</td><td class="px-4 py-2 border border-surface-200 dark:border-surface-700">30</td></tr>
+            <tr><td class="px-4 py-2 border border-surface-200 dark:border-surface-700">English</td><td class="px-4 py-2 border border-surface-200 dark:border-surface-700">2</td><td class="px-4 py-2 border border-surface-200 dark:border-surface-700">A+</td><td class="px-4 py-2 border border-surface-200 dark:border-surface-700">9</td><td class="px-4 py-2 border border-surface-200 dark:border-surface-700">18</td></tr>
+            <tr><td class="px-4 py-2 border border-surface-200 dark:border-surface-700">Workshop</td><td class="px-4 py-2 border border-surface-200 dark:border-surface-700">2</td><td class="px-4 py-2 border border-surface-200 dark:border-surface-700">B+</td><td class="px-4 py-2 border border-surface-200 dark:border-surface-700">7</td><td class="px-4 py-2 border border-surface-200 dark:border-surface-700">14</td></tr>
+            <tr class="font-bold bg-primary-50 dark:bg-primary-950/30"><td class="px-4 py-2 border border-surface-200 dark:border-surface-700" colspan="1">Total</td><td class="px-4 py-2 border border-surface-200 dark:border-surface-700">15</td><td class="px-4 py-2 border border-surface-200 dark:border-surface-700" colspan="2"></td><td class="px-4 py-2 border border-surface-200 dark:border-surface-700">130</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card p-4 bg-primary-50 dark:bg-primary-950/30 border-primary-200 dark:border-primary-800">
+        <p><strong>SGPA = 130 / 15 = 8.67</strong></p>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-heading font-bold text-surface-900 dark:text-white mb-3">Try the SGPA Calculator</h2>
+      <p>Use our free <a href="/tools/sgpa-calculator" class="text-primary-600 dark:text-primary-400 underline hover:no-underline font-medium">SGPA Calculator</a> to calculate your SGPA instantly.</p>
+    </section>
+  </div>
+</GuideLayout>

@@ -1,0 +1,187 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import FAQ from '../../components/FAQ.astro';
+import { GRADE_OPTIONS } from '../../lib/constants';
+
+const faqItems = [
+  { question: 'What is SGPA?', answer: 'SGPA stands for Semester Grade Point Average. It is the weighted average of grade points earned in a single semester, calculated using the formula: SGPA = Σ(Credit × Grade Point) / Σ(Credits).' },
+  { question: 'What grading system does this use?', answer: 'This calculator uses the Indian 10-point grading system: O=10, A+=9, A=8, B+=7, B=6, C=5, P=4, F=0. This is the standard grading scale used by most Indian universities.' },
+  { question: 'Can I add more subjects?', answer: 'Yes, click the "Add Subject" button to add more rows. You can also remove subjects you don\'t need. Most semesters have 5-8 subjects.' },
+];
+---
+
+<ToolLayout
+  title="SGPA Calculator — Calculate Semester GPA from Grades & Credits | CGPA Path"
+  description="Calculate your SGPA using subjects, credits, and grades. Free SGPA calculator for Indian students using the 10-point grading system."
+>
+  <div class="mb-8">
+    <h1 class="text-2xl sm:text-3xl font-heading font-bold text-surface-900 dark:text-white mb-3">SGPA Calculator</h1>
+    <p class="text-sm text-surface-500 dark:text-surface-400 leading-relaxed max-w-2xl">
+      Calculate your Semester Grade Point Average (SGPA) by entering your subjects, credits, and grades. Uses the Indian 10-point grading system.
+    </p>
+  </div>
+
+  <div class="card-elevated p-6 sm:p-8 mb-8" id="sgpa-card">
+    <!-- Subject Rows -->
+    <div class="mb-4">
+      <div class="hidden sm:grid sm:grid-cols-[1fr_100px_140px_40px] gap-2 mb-2">
+        <span class="label mb-0">Subject Name</span>
+        <span class="label mb-0">Credits</span>
+        <span class="label mb-0">Grade</span>
+        <span></span>
+      </div>
+      <div id="subject-rows" class="space-y-2"></div>
+    </div>
+
+    <button id="add-subject-btn" class="btn btn-ghost btn-sm mb-6">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+      Add Subject
+    </button>
+
+    <div class="flex flex-wrap gap-3">
+      <button id="calc-sgpa-btn" class="btn btn-primary">Calculate SGPA</button>
+      <button id="reset-sgpa-btn" class="btn btn-secondary btn-sm">Reset</button>
+    </div>
+
+    <div id="sgpa-validation" class="hidden mt-4 p-3 rounded-lg bg-danger/10 text-danger text-sm font-medium"></div>
+
+    <div id="sgpa-result" class="hidden mt-8 p-5 rounded-xl border-2 border-primary-200 dark:border-primary-800 bg-primary-50/30 dark:bg-primary-950/20">
+      <div class="text-center">
+        <p class="text-sm text-surface-500 dark:text-surface-400 mb-1">Your SGPA</p>
+        <p class="text-4xl font-heading font-extrabold text-primary-600 dark:text-primary-400 mb-3" id="sgpa-value">—</p>
+        <div class="flex justify-center gap-6 text-sm">
+          <div>
+            <span class="text-surface-400">Total Credits:</span>
+            <span class="font-semibold text-surface-700 dark:text-surface-200" id="total-credits">—</span>
+          </div>
+          <div>
+            <span class="text-surface-400">Total Grade Points:</span>
+            <span class="font-semibold text-surface-700 dark:text-surface-200" id="total-gp">—</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-center gap-2 mt-4">
+        <button id="copy-sgpa-btn" class="btn btn-secondary btn-sm">📋 Copy</button>
+        <button id="share-sgpa-btn" class="btn btn-secondary btn-sm">🔗 Share</button>
+      </div>
+    </div>
+  </div>
+
+  <AdSlot position="content-between" />
+
+  <div class="mt-12 space-y-6">
+    <h2 class="text-xl font-heading font-bold text-surface-900 dark:text-white">How to Calculate SGPA</h2>
+    <p class="text-sm text-surface-600 dark:text-surface-300 leading-relaxed">SGPA is calculated using the formula: <strong>SGPA = Σ(Credit × Grade Point) / Σ(Credits)</strong>. Each subject's credit hours are multiplied by the grade point earned, and the sum is divided by the total credits.</p>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm border-collapse">
+        <thead>
+          <tr class="bg-surface-50 dark:bg-surface-800">
+            <th class="px-4 py-2 text-left font-medium text-surface-600 dark:text-surface-300 border border-surface-200 dark:border-surface-700">Grade</th>
+            <th class="px-4 py-2 text-left font-medium text-surface-600 dark:text-surface-300 border border-surface-200 dark:border-surface-700">Grade Point</th>
+            <th class="px-4 py-2 text-left font-medium text-surface-600 dark:text-surface-300 border border-surface-200 dark:border-surface-700">Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          {GRADE_OPTIONS.map(g => (
+            <tr>
+              <td class="px-4 py-2 font-medium text-surface-900 dark:text-white border border-surface-200 dark:border-surface-700">{g.value}</td>
+              <td class="px-4 py-2 text-surface-700 dark:text-surface-300 border border-surface-200 dark:border-surface-700">{g.points}</td>
+              <td class="px-4 py-2 text-surface-500 dark:text-surface-400 border border-surface-200 dark:border-surface-700">{g.label}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <FAQ items={faqItems} />
+  </div>
+</ToolLayout>
+
+<script>
+  import { calculateSGPA } from '../../lib/calculations';
+  import { GRADE_OPTIONS } from '../../lib/constants';
+  import { trackEvent } from '../../lib/analytics';
+
+  const rowsEl = document.getElementById('subject-rows') as HTMLDivElement;
+  let subjectCount = 0;
+
+  function gradeOptionsHtml() {
+    return '<option value="">Grade</option>' + GRADE_OPTIONS.map(g => `<option value="${g.value}">${g.value} (${g.points})</option>`).join('');
+  }
+
+  function addRow() {
+    subjectCount++;
+    const div = document.createElement('div');
+    div.className = 'grid grid-cols-1 sm:grid-cols-[1fr_100px_140px_40px] gap-2 items-start';
+    div.dataset.row = 'true';
+    div.innerHTML = `
+      <input type="text" class="input sub-name" placeholder="Subject ${subjectCount}" />
+      <input type="number" class="input sub-credits" min="1" max="10" placeholder="Cr" />
+      <select class="select sub-grade">${gradeOptionsHtml()}</select>
+      <button class="btn btn-ghost btn-sm text-danger remove-row p-2" title="Remove" type="button">✕</button>
+    `;
+    div.querySelector('.remove-row')?.addEventListener('click', () => {
+      div.remove();
+    });
+    rowsEl.appendChild(div);
+  }
+
+  // Init with 5 rows
+  for (let i = 0; i < 5; i++) addRow();
+
+  document.getElementById('add-subject-btn')?.addEventListener('click', addRow);
+
+  document.getElementById('calc-sgpa-btn')?.addEventListener('click', () => {
+    const rows = rowsEl.querySelectorAll('[data-row]');
+    const validation = document.getElementById('sgpa-validation') as HTMLDivElement;
+    const subjects: { name: string; credits: number; grade: string }[] = [];
+
+    for (const row of rows) {
+      const name = (row.querySelector('.sub-name') as HTMLInputElement).value || 'Subject';
+      const credits = parseFloat((row.querySelector('.sub-credits') as HTMLInputElement).value);
+      const grade = (row.querySelector('.sub-grade') as HTMLSelectElement).value;
+
+      if (isNaN(credits) || credits <= 0) {
+        validation.textContent = 'Please enter valid credits for all subjects.';
+        validation.classList.remove('hidden');
+        return;
+      }
+      if (!grade) {
+        validation.textContent = 'Please select a grade for all subjects.';
+        validation.classList.remove('hidden');
+        return;
+      }
+      subjects.push({ name, credits, grade });
+    }
+
+    validation.classList.add('hidden');
+    const result = calculateSGPA(subjects);
+
+    (document.getElementById('sgpa-value') as HTMLElement).textContent = result.sgpa.toFixed(2);
+    (document.getElementById('total-credits') as HTMLElement).textContent = result.totalCredits.toString();
+    (document.getElementById('total-gp') as HTMLElement).textContent = result.totalGradePoints.toFixed(2);
+    (document.getElementById('sgpa-result') as HTMLElement).classList.remove('hidden');
+    trackEvent('calculate_sgpa');
+  });
+
+  document.getElementById('reset-sgpa-btn')?.addEventListener('click', () => {
+    rowsEl.innerHTML = '';
+    subjectCount = 0;
+    for (let i = 0; i < 5; i++) addRow();
+    (document.getElementById('sgpa-result') as HTMLElement).classList.add('hidden');
+    (document.getElementById('sgpa-validation') as HTMLDivElement).classList.add('hidden');
+  });
+
+  document.getElementById('copy-sgpa-btn')?.addEventListener('click', () => {
+    const sgpa = (document.getElementById('sgpa-value') as HTMLElement).textContent;
+    navigator.clipboard.writeText(`My SGPA: ${sgpa} — Calculated at https://cgpapath.com/tools/sgpa-calculator`);
+    trackEvent('copy_result');
+  });
+
+  document.getElementById('share-sgpa-btn')?.addEventListener('click', async () => {
+    if (navigator.share) {
+      try { await navigator.share({ title: 'My SGPA', url: 'https://cgpapath.com/tools/sgpa-calculator' }); } catch {}
+    }
+    trackEvent('share_result');
+  });
+</script>
